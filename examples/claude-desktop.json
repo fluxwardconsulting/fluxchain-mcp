@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "fluxchain": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://fluxchain.fluxward.com/mcp"
+      ]
+    }
+  }
+}

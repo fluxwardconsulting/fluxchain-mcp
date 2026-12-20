@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.fluxwardconsulting/fluxchain-mcp",
+  "title": "FluxChain MCP",
+  "description": "Free DACH & EU supply chain MCP server: live logistics APIs, Incoterms 2020, pallets, EC 561.",
+  "version": "2.4.0",
+  "websiteUrl": "https://fluxchain.fluxward.com",
+  "repository": {
+    "url": "https://github.com/fluxwardconsulting/fluxchain-mcp",
+    "source": "github",
+    "id": "1504810858"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://fluxchain.fluxward.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional Bearer token for 12 Pro logistics tools. Leave empty for all 8 free Discovery tools.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

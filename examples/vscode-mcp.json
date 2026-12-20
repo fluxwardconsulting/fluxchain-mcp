@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "fluxchain": {
+      "type": "http",
+      "url": "https://fluxchain.fluxward.com/mcp"
+    }
+  }
+}

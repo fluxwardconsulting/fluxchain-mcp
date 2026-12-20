@@ -1,0 +1,119 @@
+{
+  "server": "fluxchain-mcp",
+  "version": "2.4.0",
+  "endpoint": "https://fluxchain.fluxward.com/mcp",
+  "evaluations": [
+    {
+      "id": "eval-01-incoterms-container-trap",
+      "prompt": "Check whether FOB is safe for a 40ft sea container shipment with all-risk insurance and recommend the right ICC Incoterm 2020.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "incoterms_2020_berater",
+        "eingabe": {
+          "modus": "empfehlen",
+          "transportart": "see_container",
+          "versicherung_gewuenscht": true,
+          "gewaehlter_incoterm": "FOB"
+        }
+      }
+    },
+    {
+      "id": "eval-02-pallets-ldm-container",
+      "prompt": "Calculate how 11 Euro pallets (650 kg each) fit into a 20ft container compared to a 13.6m semi-trailer.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "paletten_lademeter_rechner",
+        "eingabe": {
+          "laderaum": "container_20ft",
+          "palettentyp": "europalette",
+          "anzahl": 11,
+          "gewicht_je_einheit_kg": 650,
+          "vergleich_alle": true
+        }
+      }
+    },
+    {
+      "id": "eval-03-ec561-driving-times",
+      "prompt": "Check a 680 km truck trip under EC 561/2006 where the driver already drove 2h today, 24h this week, and 42h last week.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "lenk_und_ruhezeiten_rechner",
+        "eingabe": {
+          "strecke_km": 680,
+          "bisherige_lenkzeit_heute_std": 2,
+          "wochenlenkzeit_bisher_std": 24,
+          "vorwochenlenkzeit_std": 42
+        }
+      }
+    },
+    {
+      "id": "eval-04-chargeable-weight",
+      "prompt": "Calculate chargeable weight across road LTL, IATA air freight, express, and sea LCL for 4 pallets (120x80x100 cm, 180 kg each).",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "frachtgewicht_und_einheiten_rechner",
+        "eingabe": {
+          "funktion": "frachtgewicht",
+          "anzahl": 4,
+          "laenge_cm": 120,
+          "breite_cm": 80,
+          "hoehe_cm": 100,
+          "bruttogewicht_kg": 180
+        }
+      }
+    },
+    {
+      "id": "eval-05-live-autobahn",
+      "prompt": "Check current closures and roadworks on German Autobahn A3.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "live_logistik_daten_pruefen",
+        "eingabe": {
+          "modul": "autobahn",
+          "autobahn": "A3",
+          "max_eintraege": 5
+        }
+      }
+    },
+    {
+      "id": "eval-06-live-ecb-fx",
+      "prompt": "Convert 1,000 CHF to EUR using the latest ECB reference rate and show the current CMR 8.33 SDR/kg liability limit.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "live_logistik_daten_pruefen",
+        "eingabe": {
+          "modul": "wechselkurs",
+          "waehrung": "CHF",
+          "betrag": 1000,
+          "richtung": "fremd_zu_eur"
+        }
+      }
+    },
+    {
+      "id": "eval-07-live-weather",
+      "prompt": "Check live logistics weather and 48h storm/ice forecast for Hamburg.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "live_logistik_daten_pruefen",
+        "eingabe": {
+          "modul": "wetter",
+          "ort": "Hamburg"
+        }
+      }
+    },
+    {
+      "id": "eval-08-eu-ai-act",
+      "prompt": "Classify an AI workflow for automated delivery-note quantity reconciliation under the EU AI Act.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "eu_ai_act_quick_check",
+        "eingabe": {
+          "anwendungsfall": "Automated delivery-note quantity reconciliation",
+          "bewertet_einzelpersonen": false,
+          "erkennt_gefuehle": false,
+          "erkennt_koerpermerkmale": false
+        }
+      }
+    }
+  ]
+}

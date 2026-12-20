@@ -1,0 +1,23 @@
+# Secrets and local environment files
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*secret*
+*credentials*
+
+# Local data and caches
+*.sqlite
+*.sqlite3
+*.db
+*.log
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/settings.json
+.idea/
+node_modules/
+__pycache__/

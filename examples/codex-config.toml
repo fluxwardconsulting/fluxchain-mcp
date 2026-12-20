@@ -1,0 +1,5 @@
+# Add to ~/.codex/config.toml (OpenAI Codex CLI)
+# Or run: codex mcp add fluxchain --url https://fluxchain.fluxward.com/mcp
+
+[mcp_servers.fluxchain]
+url = "https://fluxchain.fluxward.com/mcp"
