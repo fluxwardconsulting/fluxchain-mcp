@@ -1,0 +1,57 @@
+{
+  "name": "@fluxward/fluxchain-mcp",
+  "version": "3.0.0",
+  "mcpName": "io.github.fluxwardconsulting/fluxchain-mcp",
+  "description": "Local stdio bridge and client examples for the hosted FluxChain MCP freight planning service.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "fluxchain-mcp": "./bin/cli.mjs"
+  },
+  "files": [
+    "LICENSE",
+    "README.de.md",
+    "README.md",
+    "SECURITY.md",
+    "bin/cli.mjs",
+    "docs/API_REFERENCE.md",
+    "examples/antigravity-mcp.json",
+    "examples/claude-desktop.json",
+    "examples/codex-config.toml",
+    "examples/cursor-mcp.json",
+    "examples/eval-prompts.json",
+    "examples/openai-responses-api.mjs",
+    "examples/openai-responses-api.py",
+    "examples/test-live.sh",
+    "examples/vscode-mcp.json",
+    "examples/windsurf-mcp.json",
+    "glama.json",
+    "llms-full.txt",
+    "llms-install.md",
+    "llms.txt",
+    "mcp.json",
+    "server.json",
+    "smithery.yaml"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fluxwardconsulting/fluxchain-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/fluxwardconsulting/fluxchain-mcp/issues"
+  },
+  "homepage": "https://fluxchain.fluxward.com/en/",
+  "keywords": [
+    "mcp",
+    "logistics",
+    "freight",
+    "routing",
+    "landed-cost",
+    "incoterms",
+    "emissions"
+  ],
+  "private": true
+}

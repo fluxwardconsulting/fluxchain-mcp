@@ -1,11 +1,9 @@
 {
   "mcpServers": {
     "fluxchain": {
-      "command": "npx",
+      "command": "node",
       "args": [
-        "-y",
-        "mcp-remote",
-        "https://fluxchain.fluxward.com/mcp"
+        "/absolute/path/to/fluxchain-mcp/bin/cli.mjs"
       ]
     }
   }

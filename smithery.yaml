@@ -1,18 +1,11 @@
-# Smithery.ai configuration for FluxChain MCP (Remote Streamable HTTP Server)
-# Live Endpoint: https://fluxchain.fluxward.com/mcp
-# All 8 Discovery tools run free without an API key.
-
+# Legacy remote endpoint metadata. This file does not create a directory listing.
 startCommand:
   type: "http"
   url: "https://fluxchain.fluxward.com/mcp"
 
 configSchema:
   type: "object"
+  properties: {}
   required: []
-  properties:
-    apiKey:
-      type: "string"
-      title: "FluxChain Bearer Token (Optional)"
-      description: "Optional Bearer token for the 12 licensed Pro logistics tools. Leave empty to use all 8 free zero-key Discovery tools."
 
 exampleConfig: {}

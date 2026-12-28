@@ -1,95 +1,273 @@
-# FluxChain MCP v2.4.0 Open API Reference
+# FluxChain MCP 3.0.0 tool reference
 
-**Endpoint:** `https://fluxchain.fluxward.com/mcp`
-**Transport:** MCP Streamable HTTP (`POST`, JSON-RPC 2.0, `Accept: application/json, text/event-stream`)
-**Protocol Version:** `2025-03-26`
-**Health Check:** `GET https://fluxchain.fluxward.com/health`
-**Live Feed Status:** `GET https://fluxchain.fluxward.com/api/live/status`
+[Install a client](../llms-install.md) · [17 synthetic evaluation cases](../examples/eval-prompts.json) · [Security](../SECURITY.md)
 
----
+Send individual JSON-RPC 2.0 messages to `https://fluxchain.fluxward.com/mcp` over Streamable HTTP. An MCP client handles the session and protocol negotiation. The [transport specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) describes the HTTP headers. The local bridge expects one request per line.
 
-## 4-Tool Minimal-Context Facade
+## Find a function
 
-Instead of registering 20 separate top-level tools, FluxChain exposes 4 compact facade tools to keep LLM token overhead minimal:
+The compact interface has four tools. This reference covers the thirteen regular anonymous functions that can be used via `lesen`. Each appears as an action within a tool. Access and results can vary with the deployment and current quota.
 
-| Tool | Read-Only | Purpose | Arguments |
-|---|---|---|---|
-| `suche` | Yes | Discover available actions by keyword or domain | `q` (string), `bereich` (string), `limit` (1-50) |
-| `hilfe` | Yes | Return full JSON Schema, parameters, and example for an action | `aktion` (string, required) |
-| `lesen` | Yes | Execute any read-only Discovery or Pro action | `aktion` (string, required), `eingabe` (object) |
-| `aktion` | No (Pro) | Execute setup, team sync, or audit export (requires Bearer key) | `aktion` (string, required), `eingabe` (object), `vorgang` (string) |
+| Tool | Purpose | Arguments |
+| --- | --- | --- |
+| `suche` | Find matching actions | Optional `q`, `bereich` and `limit` from 1 to 50. Default limit 8. |
+| `hilfe` | Get a schema and example | Required string `aktion`. |
+| `lesen` | Look up data or calculate | Required string `aktion` and an `eingabe` object for that action. |
+| `aktion` | Perform operations that may change state | Outside the scope of the free examples. |
 
----
+After initialization, list the regular features with this request.
 
-## Free Zero-Key Discovery Actions (8 Modules)
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"suche","arguments":{"bereich":"discovery","limit":50}}}
+```
 
-All 8 actions below execute through `lesen` with zero authentication:
+Ask for a specific input schema next.
 
-### 1. `live_logistik_daten_pruefen`
+```json
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"hilfe","arguments":{"aktion":"global_freight_routing"}}}
+```
 
-Combines **6 live key-free external APIs** (5s timeout, SQLite cache, automatic stale fallback) and **4 deterministic/composite engines**.
+To run the example after approval, wrap the action and its inputs in `params.arguments`.
 
-**`modul` values:**
+```json
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"lesen","arguments":{"aktion":"global_freight_routing","eingabe":{"start_ort":"Shanghai","ziel_ort":"Rotterdam","modus":"see","gewicht_tonnen":20,"suez_umfahren":false}}}}
+```
 
-| `modul` | Source | Key Parameters |
-|---|---|---|
-| `autobahn` | Die Autobahn GmbH des Bundes (`verkehr.autobahn.de`) | `autobahn` (e.g. `"A3"`), `autobahnen` (max 5), `mit_lkw_parkplaetzen`, `max_eintraege` |
-| `wetter` | Open-Meteo / DWD ICON & ECMWF (`api.open-meteo.com`) | `ort` (city or UN/LOCODE), `start_ort`, `ziel_ort`, `lat`, `lon` |
-| `feiertage_fahrverbot` | Nager.Date / OpenHolidaysAPI + Gauss fallback | `land_iso` (`DE`, `AT`, `CH`, `FR`, `IT`, `NL`, `PL`, `CZ`), `bundesland` (`DE-NW`, `DE-BY`), `datum` (`YYYY-MM-DD`), `horizont_tage`, `zgg_tonnen`, `mit_anhaenger` |
-| `wechselkurs` | European Central Bank daily XML (`ecb.europa.eu`) + IMF SDR | `waehrung` (`CHF`, `USD`, `GBP`, `PLN`, etc.), `betrag`, `richtung` (`fremd_zu_eur` / `eur_zu_fremd`) |
-| `route` | OpenStreetMap / OSRM (`router.project-osrm.org`) + Haversine fallback | `start_ort`, `ziel_ort`, `durchschnittsgeschwindigkeit_lkw_kmh` |
-| `vies_ust_id` | European Commission VIES REST (`ec.europa.eu`, opt-in) | `ust_idnr` (e.g. `"DE123456789"`) |
-| `co2_glec` | GLEC Framework v3 / ISO 14083:2023 (local deterministic) | `tonnen`, `distanz_km`, `verkehrstraeger` (9 modes), `leerfahrt_anteil_prozent`, `co2_preis_eur_je_tonne`, `alle_modi_vergleichen` |
-| `unlocode` | UN/ECE UN/LOCODE curated directory (81 major hubs, local) | `suche`, `code` (`DEHAM`, `NLRTM`, `FRA`), `funktion`, `limit` |
-| `korridor_check` | Composite: OSRM + Autobahn + Open-Meteo + Driving Bans + EC 561 | `start_ort`, `ziel_ort`, `datum`, `zgg_tonnen` |
-| `feed_status` | Live health, latency, TTL & cache state of all 6 feeds | *(no parameters required)* |
+## Input examples
 
-### 2. `incoterms_2020_berater`
+Each JSON block below is the `arguments` object for `lesen`. Field and function names stay in German in both languages.
 
-Deterministic advisor for all 11 ICC Incoterms 2020 (`EXW`, `FCA`, `CPT`, `CIP`, `DAP`, `DPU`, `DDP`, `FAS`, `FOB`, `CFR`, `CIF`).
+### Freight routes
 
-- **Parameters:** `modus` (`empfehlen`, `erklaeren`, `vergleichen`, `uebersicht`), `incoterm`, `vergleich_incoterm`, `transportart` (`lkw`, `bahn`, `luft`, `see_container`, `see_massengut`, `multimodal`), `rolle` (`verkaeufer`, `kaeufer`), `zoll_verantwortung`, `versicherung_gewuenscht`, `entladung_am_ziel`, `drittland_export`, `gewaehlter_incoterm`.
+Compare modeled road, sea and air distances. For a second sea scenario, change only `suez_umfahren` to `true`. This excludes the Suez Canal. Check the returned `waypoints` and `chokepoints_crossed`. The `route_variant` label and the suggested detour name can differ from the route actually calculated. The output is a planning estimate. Confirm actual sailings with the carrier.
 
-### 3. `paletten_lademeter_rechner`
+```json
+{
+  "aktion": "global_freight_routing",
+  "eingabe": {
+    "start_ort": "Shanghai",
+    "ziel_ort": "Rotterdam",
+    "modus": "see",
+    "suez_umfahren": false,
+    "gewicht_tonnen": 20
+  }
+}
+```
 
-Deterministic 2D pallet, loading meter (LDM), and container optimizer (DIN EN 13698-1, ISO 668).
+### Emissions per leg
 
-- **Parameters:** `laderaum` (`sattelzug_13_6m`, `megatrailer_13_6m`, `lkw_12t`, `lkw_7_5t`, `sprinter_3_5t`, `container_20ft`, `container_40ft`, `container_40ft_hc`), `palettentyp` (`europalette`, `industriepalette`, `halbpalette`, `gitterbox`, `einwegpalette_us`, `sondermass`), `anzahl`, `gewicht_je_einheit_kg`, `laenge_mm`, `breite_mm`, `hoehe_mm`, `stapelbar`, `stapelfaktor`, `vergleich_alle`, `positionen` (mixed loads).
+Estimate transport and transshipment emissions using GLEC and ISO 14083 assumptions. The result can include CSV text. Check the load, distances and emission factors before reporting.
 
-### 4. `lenk_und_ruhezeiten_rechner`
+```json
+{
+  "aktion": "co2_glec_scope3_rechner",
+  "eingabe": {
+    "sendungs_id": "SHP-2026-88",
+    "scope3_kategorie": "cat_4_upstream",
+    "legs": [
+      {
+        "leg_name": "Shanghai -> Rotterdam",
+        "verkehrstraeger": "seeschiff_container",
+        "distanz_km": 19600,
+        "tonnen": 20,
+        "hub_umschlaege": 1
+      },
+      {
+        "leg_name": "Rotterdam -> Duisburg",
+        "verkehrstraeger": "lkw_40t_diesel",
+        "distanz_km": 225,
+        "tonnen": 20
+      }
+    ]
+  }
+}
+```
 
-Deterministic Regulation (EC) No 561/2006 checker including the EU Mobility Package (> 2.5t cross-border from 01.07.2026).
+### Delivery terms
 
-- **Parameters:** `geplante_lenkzeit_heute_std`, `bisherige_lenkzeit_heute_std`, `lenkzeit_ohne_pause_std`, `pausen_bloecke_min` (validates 15+30 vs. invalid 30+15 split order), `zehner_tage_diese_woche`, `wochenlenkzeit_bisher_std`, `vorwochenlenkzeit_std`, `reduzierte_ruhezeiten_seit_wochenruhe`, `fahrzeug_zgg_tonnen`, `grenzueberschreitend`, `strecke_km`, `durchschnittsgeschwindigkeit_kmh`, `abfahrt_iso`.
+Compare two Incoterms® 2020 rules. Specify the mode and named handover location when reviewing a contract. The example compares two rules for container transport.
 
-### 5. `frachtgewicht_und_einheiten_rechner`
+```json
+{
+  "aktion": "incoterms_2020_berater",
+  "eingabe": {
+    "modus": "vergleichen",
+    "incoterm": "FCA",
+    "vergleich_incoterm": "FOB",
+    "transportart": "see_container"
+  }
+}
+```
 
-Parallel chargeable weight calculator, GS1 check-digit validator, and unit converter.
+### Import cost estimate
 
-- **Parameters:** `funktion` (`frachtgewicht`, `gs1_pruefziffer`, `einheiten_umrechnen`), `anzahl`, `laenge_cm`, `breite_cm`, `hoehe_cm`, `bruttogewicht_kg`, `lademeter`, `paletten_anzahl`, `paletten_mindestgewicht_kg`, `packstuecke`, `gs1_code`, `wert`, `von_einheit`, `nach_einheit`.
+Combine declared value, freight and currency conversion. This version has an 18-entry reference table. It may fall back to an indicative rate when no code matches. Verify the duty, origin, exchange rate and classification with the relevant authority.
 
-### 6. `eu_ai_act_quick_check`
+```json
+{
+  "aktion": "zoll_taric_landed_cost",
+  "eingabe": {
+    "hs_code": "85076000",
+    "ursprungsland_iso": "CN",
+    "zielland_eu_iso": "DE",
+    "warenwert": 50000,
+    "waehrung": "USD",
+    "incoterm": "FOB",
+    "frachtkosten_eur": 3200
+  }
+}
+```
 
-Deterministic logistics AI risk check under Regulation (EU) 2024/1689 as amended by (EU) 2026/1744.
+### Port weather and risk indicators
 
-- **Parameters:** `anwendungsfall`, `bereich` (`lager`, `dispo`, `fracht_zoll`, `personal`, `e_rechnung`, `alle`), `bewertet_einzelpersonen`, `erkennt_gefuehle`, `erkennt_koerpermerkmale`, `verarbeitet_personenbezogene_daten`, `drittland_oder_gefahrgut`.
+Check marine weather near two ports. Inspect the timestamp. A risk indicator does not confirm a port closure or a shipping delay.
 
-### 7. `list_logistics_templates`
+```json
+{
+  "aktion": "hafen_wetter_stoerungs_check",
+  "eingabe": {
+    "hafen": "Hamburg",
+    "ziel_hafen": "Rotterdam"
+  }
+}
+```
 
-Searchable catalog of 24 skills, 12 SOPs, 8 workflows, and 6 cockpit templates.
+### Supplier questions
 
-- **Parameters:** `bereich`, `typ` (`alle`, `skills`, `sops`, `workflows`, `cockpits`), `betriebstyp` (`spedition`, `kontraktlager`, `werklogistik`, `versandhandel`), `suche`.
+Flag missing information in a fictional supplier record. Review the data and assumptions before drawing conclusions. A score does not establish regulatory compliance.
 
-### 8. `supply_chain_glossary`
+```json
+{
+  "aktion": "lieferanten_esg_risiko_scorecard",
+  "eingabe": {
+    "lieferant_name": "Example Supplier",
+    "land_iso": "BR",
+    "rohstoffe_oder_warengruppen": [
+      "holz"
+    ],
+    "otif_prozent": 88,
+    "single_source": true,
+    "geolokalisierung_vorhanden": false
+  }
+}
+```
 
-19 DACH logistics terms with formulas plus 6 process bottleneck diagnostics.
+### Public logistics information
 
-- **Parameters:** `begriff`, `engpass_symptom` (`lieferschein_chaos`, `fehlbestand`, `rampe_stau`, `fracht_abweichung`, `retouren_rueckstau`, `zoll_fehler`), `kategorie`.
+Look up supported data such as road works, weather or exchange rates. Inspect the source and fallback status for each result. The example requests up to five road entries.
 
----
+```json
+{
+  "aktion": "live_logistik_daten_pruefen",
+  "eingabe": {
+    "modul": "autobahn",
+    "autobahn": "A3",
+    "max_eintraege": 5
+  }
+}
+```
 
-## Rate Limits & Error Handling
+### Pallet planning
 
-- **Discovery Tier (no key):** 30 req/hour per IP, 300 req/hour per shared Claude/Gemini connector IP, 1,500 req/hour global.
-- **Pro Actions without Key:** Return HTTP `401 Unauthorized`.
-- **Timeout & Fallback:** External live APIs use a 5-second timeout and automatically serve cached stale data if an upstream government API is temporarily unavailable.
+Estimate space requirements for Euro pallets. Confirm packaging, weight distribution and loading constraints with the carrier.
+
+```json
+{
+  "aktion": "paletten_lademeter_rechner",
+  "eingabe": {
+    "laderaum": "container_20ft",
+    "palettentyp": "europalette",
+    "anzahl": 11,
+    "gewicht_je_einheit_kg": 650,
+    "vergleich_alle": true
+  }
+}
+```
+
+### Driving time
+
+Model a route and previous driving hours. Treat the result as an initial planning check.
+
+```json
+{
+  "aktion": "lenk_und_ruhezeiten_rechner",
+  "eingabe": {
+    "strecke_km": 680,
+    "bisherige_lenkzeit_heute_std": 2,
+    "wochenlenkzeit_bisher_std": 24,
+    "vorwochenlenkzeit_std": 42
+  }
+}
+```
+
+### Freight weight
+
+Compare gross and volumetric weight. The actual billable weight depends on the applicable carrier tariff.
+
+```json
+{
+  "aktion": "frachtgewicht_und_einheiten_rechner",
+  "eingabe": {
+    "funktion": "frachtgewicht",
+    "anzahl": 4,
+    "laenge_cm": 120,
+    "breite_cm": 80,
+    "hoehe_cm": 100,
+    "bruttogewicht_kg": 180
+  }
+}
+```
+
+### Logistics templates
+
+Find available freight and customs templates.
+
+```json
+{
+  "aktion": "list_logistics_templates",
+  "eingabe": {
+    "bereich": "Fracht & Zoll",
+    "typ": "skills"
+  }
+}
+```
+
+### Glossary
+
+Look up a logistics term.
+
+```json
+{
+  "aktion": "supply_chain_glossary",
+  "eingabe": {
+    "begriff": "ADR"
+  }
+}
+```
+
+### AI use case screening
+
+Identify follow-up questions about an example workflow. Have a qualified reviewer evaluate the actual use case.
+
+```json
+{
+  "aktion": "eu_ai_act_quick_check",
+  "eingabe": {
+    "anwendungsfall": "Automated delivery-note quantity reconciliation",
+    "bewertet_einzelpersonen": false,
+    "erkennt_gefuehle": false,
+    "erkennt_koerpermerkmale": false
+  }
+}
+```
+
+## Handling responses
+
+Read the HTTP status, the JSON-RPC `error` field and the tool's `isError` flag. For successful results, inspect `result.content` and any structured content supplied by the server.
+
+- A request rejected for invalid arguments should be checked against the action schema from `hilfe`.
+- On an access error, check the selected action. These examples only need anonymous access.
+- On HTTP 429, wait for the stated retry interval. Quotas may be shared across a network.
+- On a feed error, keep missing values marked as unavailable. Review any use of cached or fallback data.
+
+The command `node bin/cli.mjs --usage` shows anonymous counters. `node bin/cli.mjs --check` requests the service version. Both contact the hosted endpoint. Use `--help` for offline usage information.

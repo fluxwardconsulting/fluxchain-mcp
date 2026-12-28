@@ -1,21 +1,15 @@
-# Security Policy
+# Security policy
 
-## Scope
+This project contains connection settings, examples and a local bridge for the hosted FluxChain MCP service. The MIT license applies to the files in this repository.
 
-This repository publishes open connector manifests (`server.json`, `smithery.yaml`, `llms-install.md`), client examples, and API documentation for the hosted **FluxChain MCP** endpoint (`https://fluxchain.fluxward.com/mcp`).
+## Before connecting
 
-## Data Protection & Privacy
+- Review the endpoint and any local command before enabling it. Check the files you install against a trusted repository revision.
+- Use the anonymous connection for these examples. Keep credentials out of configuration snippets, logs, screenshots and reports.
+- Review tool names and arguments before approval. The service receives the inputs you send. Lookups may rely on external providers and cached results.
+- Avoid customer records and confidential operational data. See the [service privacy notice](https://fluxchain.fluxward.com/en/privacy/) before sending data.
+- The example bridge connects to one HTTPS origin, declines redirects and does not attach credentials. Use the hosted service's current access policy when assessing what it can do.
 
-- **Zero API Key for Discovery:** All 8 discovery modules on `https://fluxchain.fluxward.com/mcp` operate without credentials and without persisting user input payloads.
-- **EU Hosting:** The hosted FluxChain MCP service is operated by Fluxward GmbH in Germany (EU) over HTTPS (TLS 1.3 / HSTS).
-- **Read-Only Discovery:** Free discovery tools (`suche`, `hilfe`, `lesen`) are read-only and cannot trigger payments, send emails, or modify external systems.
-- **Pro Authentication Gate:** All 12 licensed Pro tools strictly require a Bearer token and reject unauthenticated requests with HTTP `401 Unauthorized`.
+## Report a security issue
 
-## Reporting a Vulnerability
-
-If you discover a security vulnerability in the FluxChain MCP endpoint or this repository, please report it responsibly by emailing:
-
-- **Email:** `hello@fluxward.com`
-- **Subject:** `[Security] FluxChain MCP`
-
-Please do not open public GitHub issues for undisclosed security vulnerabilities. We acknowledge reports within 48 hours and coordinate remediation before public disclosure.
+Contact **hello@fluxward.com** privately with the subject `[Security] FluxChain MCP`. Include the version, a brief description of the impact and steps to reproduce the issue with synthetic inputs. Remove personal data and credentials. Please avoid public disclosure in issues or pull requests while the issue is under review.

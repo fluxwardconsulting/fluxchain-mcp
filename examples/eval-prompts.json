@@ -1,6 +1,6 @@
 {
   "server": "fluxchain-mcp",
-  "version": "2.4.0",
+  "version": "3.0.0",
   "endpoint": "https://fluxchain.fluxward.com/mcp",
   "evaluations": [
     {
@@ -112,6 +112,147 @@
           "bewertet_einzelpersonen": false,
           "erkennt_gefuehle": false,
           "erkennt_koerpermerkmale": false
+        }
+      }
+    },
+    {
+      "id": "v3-routing-suez-allowed",
+      "prompt": "Estimate the sea route from Shanghai to Rotterdam for 20 tonnes allowing the Suez Canal. Report the actual waypoints, modeled distance and assumptions.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "global_freight_routing",
+        "eingabe": {
+          "start_ort": "Shanghai",
+          "ziel_ort": "Rotterdam",
+          "modus": "see",
+          "suez_umfahren": false,
+          "gewicht_tonnen": 20
+        }
+      }
+    },
+    {
+      "id": "v3-scope3-csv",
+      "prompt": "Estimate upstream Scope 3 emissions for a 20-tonne shipment. Use 19,600 km by container vessel, one transshipment and 225 km by diesel truck. Show the factor assumptions.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "co2_glec_scope3_rechner",
+        "eingabe": {
+          "sendungs_id": "SHP-2026-88",
+          "scope3_kategorie": "cat_4_upstream",
+          "legs": [
+            {
+              "leg_name": "Shanghai -> Rotterdam",
+              "verkehrstraeger": "seeschiff_container",
+              "distanz_km": 19600,
+              "tonnen": 20,
+              "hub_umschlaege": 1
+            },
+            {
+              "leg_name": "Rotterdam -> Duisburg",
+              "verkehrstraeger": "lkw_40t_diesel",
+              "distanz_km": 225,
+              "tonnen": 20
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "v3-incoterms-fca-fob",
+      "prompt": "Compare FCA and FOB for a containerized shipment. List the handover points and what still needs checking with the parties.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "incoterms_2020_berater",
+        "eingabe": {
+          "modus": "vergleichen",
+          "incoterm": "FCA",
+          "vergleich_incoterm": "FOB",
+          "transportart": "see_container"
+        }
+      }
+    },
+    {
+      "id": "v3-taric-landed-cost",
+      "prompt": "Estimate import costs for a 50,000 USD shipment of lithium-ion batteries (85076000) from China to Germany with 3,200 EUR freight under FOB. Report the date and source of exchange rates. Flag reference or fallback duties.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "zoll_taric_landed_cost",
+        "eingabe": {
+          "hs_code": "85076000",
+          "ursprungsland_iso": "CN",
+          "zielland_eu_iso": "DE",
+          "warenwert": 50000,
+          "waehrung": "USD",
+          "incoterm": "FOB",
+          "frachtkosten_eur": 3200
+        }
+      }
+    },
+    {
+      "id": "v3-marine-port-risk",
+      "prompt": "Check the marine weather around Hamburg and Rotterdam, including the observation time if provided. Separate estimates from confirmed operational events.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "hafen_wetter_stoerungs_check",
+        "eingabe": {
+          "hafen": "Hamburg",
+          "ziel_hafen": "Rotterdam"
+        }
+      }
+    },
+    {
+      "id": "v3-esg-eudr-lksg",
+      "prompt": "Screen a fictional single-source timber supplier in Brazil for missing information, using 88 percent on-time in-full delivery and no geolocation evidence. List facts to verify.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "lieferanten_esg_risiko_scorecard",
+        "eingabe": {
+          "lieferant_name": "Example Supplier",
+          "land_iso": "BR",
+          "rohstoffe_oder_warengruppen": [
+            "holz"
+          ],
+          "otif_prozent": 88,
+          "single_source": true,
+          "geolokalisierung_vorhanden": false
+        }
+      }
+    },
+    {
+      "id": "v3-routing-exclude-suez",
+      "prompt": "Repeat the 20-tonne sea route from Shanghai to Rotterdam with the Suez Canal excluded. Report the actual waypoints and modeled distance.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "global_freight_routing",
+        "eingabe": {
+          "start_ort": "Shanghai",
+          "ziel_ort": "Rotterdam",
+          "modus": "see",
+          "suez_umfahren": true,
+          "gewicht_tonnen": 20
+        }
+      }
+    },
+    {
+      "id": "eval-09-templates",
+      "prompt": "List freight and customs templates under skills.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "list_logistics_templates",
+        "eingabe": {
+          "bereich": "Fracht & Zoll",
+          "typ": "skills"
+        }
+      }
+    },
+    {
+      "id": "eval-10-glossary",
+      "prompt": "Look up the logistics term ADR.",
+      "expected_tool": "lesen",
+      "expected_arguments": {
+        "aktion": "supply_chain_glossary",
+        "eingabe": {
+          "begriff": "ADR"
         }
       }
     }

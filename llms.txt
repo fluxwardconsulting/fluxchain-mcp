@@ -1,0 +1,17 @@
+# FluxChain MCP
+
+> Hosted freight planning tools by Fluxward GmbH. Anonymous examples use Streamable HTTP at https://fluxchain.fluxward.com/mcp.
+
+## Start here
+
+- [Set up a client](https://github.com/fluxwardconsulting/fluxchain-mcp/blob/main/llms-install.md)
+- [Tool reference and request examples](https://github.com/fluxwardconsulting/fluxchain-mcp/blob/main/docs/API_REFERENCE.md)
+- [Freight and emissions calculator](https://fluxchain.fluxward.com/en/widget/)
+- [Terms](https://fluxchain.fluxward.com/en/terms/)
+- [Privacy](https://fluxchain.fluxward.com/en/privacy/)
+
+## Calling convention
+
+The compact interface exposes four tools. Use `suche` to find actions, `hilfe` to inspect input fields and `lesen` for read-only calculations. Keep `aktion` out of read-only workflows. The free examples cover thirteen regular actions. A default search returns at most eight results.
+
+Review the data and destinations before each call. Check timestamps and fallback indicators. Customs costs are estimates from a limited reference table. Weather and routing may use cached observations. Supplier screening suggests follow-up questions.
