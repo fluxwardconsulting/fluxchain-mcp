@@ -1,4 +1,6 @@
 # FluxChain MCP 3.0.0
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-fluxwardconsulting-fluxchain-mcp-4d03e322/badge.svg)](https://www.tensorblock.co/mcp/servers/github-fluxwardconsulting-fluxchain-mcp-4d03e322)
+
 
 [English](README.md) · [Einrichtung](llms-install.md) · [Funktionsübersicht](docs/API_REFERENCE.md) · [Frachtrechner ausprobieren](https://fluxchain.fluxward.com/widget/)
 
